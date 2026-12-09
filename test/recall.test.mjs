@@ -14,7 +14,9 @@ import {
 import { TRUNCATE_SUMMARY_PREFIX } from '../marker.js'
 
 // 固定基准时间，保证断言与运行时刻无关。
-const NOW = Date.parse('2026-11-30T21:00:00+08:00')
+// 用本地时间构造而不是写死时区偏移：这些断言里凡是「格式化后应当显示成什么」
+// 都走本地时区，若基准写死 +08:00，在 UTC 的 CI runner 上会整体差 8 小时。
+const NOW = new Date(2026, 10, 30, 21, 0, 0, 0).getTime()
 const HOUR = 3_600_000
 
 /** 造一条 compaction/summary 事件。 */
@@ -393,7 +395,8 @@ const LIMITS = { limit: 20, maxChars: 500 }
 
 // ── from/to 传同一天不能退化成零宽窗口 ───────────────────────────────
 {
-  const day = Date.parse('2026-11-30T09:00:00+08:00')
+  // 用本地时间构造，避免把东八区偏移写进断言。
+  const day = new Date(2026, 10, 30, 9, 0, 0, 0).getTime()
   const events = [
     { type: 'user/message', seq: 0, time: day, surfaceOp: 'append', data: {} },
   ]
@@ -446,8 +449,9 @@ const LIMITS = { limit: 20, maxChars: 500 }
 
 // ── 时间界显示：秒非 0 时不得丢精度 ──────────────────────────────────
 {
-  assert.equal(formatTimeBound(Date.parse('2026-11-30T21:13:00+08:00')), '2026-11-30 21:13')
-  assert.equal(formatTimeBound(Date.parse('2026-11-30T21:13:30+08:00')), '2026-11-30 21:13:30')
+  // formatTimeBound 按本地时区渲染，所以输入也必须按本地时区构造。
+  assert.equal(formatTimeBound(new Date(2026, 10, 30, 21, 13, 0, 0).getTime()), '2026-11-30 21:13')
+  assert.equal(formatTimeBound(new Date(2026, 10, 30, 21, 13, 30, 0).getTime()), '2026-11-30 21:13:30')
 
   const f = fixture()
   const r = buildRecallResponse({ ...f, args: { from: '2026-11-30 21:13:30' }, limits: LIMITS, now: NOW })
@@ -477,11 +481,13 @@ const LIMITS = { limit: 20, maxChars: 500 }
 
 // ── 整月窗口能覆盖该月全部消息 ───────────────────────────────────────
 {
+  // 边界一律用本地时间构造：窗口语义本身是「本地月份的起止」，
+  // 若写死 +08:00，在 UTC runner 上四条消息的归属会整体移位。
   const events = [
-    { type: 'user/message', seq: 0, time: Date.parse('2026-11-01T00:00:00+08:00'), surfaceOp: 'append', data: {} },
-    { type: 'user/message', seq: 1, time: Date.parse('2026-11-30T23:59:00+08:00'), surfaceOp: 'append', data: {} },
-    { type: 'user/message', seq: 2, time: Date.parse('2026-10-31T23:59:00+08:00'), surfaceOp: 'append', data: {} },
-    { type: 'user/message', seq: 3, time: Date.parse('2026-12-01T00:00:00+08:00'), surfaceOp: 'append', data: {} },
+    { type: 'user/message', seq: 0, time: new Date(2026, 10, 1, 0, 0, 0, 0).getTime(), surfaceOp: 'append', data: {} },
+    { type: 'user/message', seq: 1, time: new Date(2026, 10, 30, 23, 59, 0, 0).getTime(), surfaceOp: 'append', data: {} },
+    { type: 'user/message', seq: 2, time: new Date(2026, 9, 31, 23, 59, 0, 0).getTime(), surfaceOp: 'append', data: {} },
+    { type: 'user/message', seq: 3, time: new Date(2026, 11, 1, 0, 0, 0, 0).getTime(), surfaceOp: 'append', data: {} },
   ]
   const r = buildRecallResponse({
     events,

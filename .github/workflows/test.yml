@@ -8,9 +8,18 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Every leg reports its own verdict: one red combination must not cancel the rest.
     strategy:
+      fail-fast: false
       matrix:
         node: [20, 22, 24]
+        # Timezone is part of the contract. Local-time parsing and formatting are
+        # exercised by the suites, so a UTC-only run would miss offset bugs; a
+        # +08:00 run would hide them. Both are pinned, and the default runner zone
+        # is never relied on.
+        tz: [UTC, Asia/Shanghai]
+    env:
+      TZ: ${{ matrix.tz }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
