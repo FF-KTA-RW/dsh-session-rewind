@@ -1,0 +1,72 @@
+{
+  "name": "dsh-session-rewind",
+  "version": "0.1.0",
+  "description": "Truncate older conversation context from the model without deleting session history, with an on-demand recall tool.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FF-KTA-RW/dsh-session-rewind.git"
+  },
+  "homepage": "https://github.com/FF-KTA-RW/dsh-session-rewind#readme",
+  "bugs": {
+    "url": "https://github.com/FF-KTA-RW/dsh-session-rewind/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "context",
+    "truncate",
+    "rewind"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0-0",
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "range.js",
+    "truncate.js",
+    "recall.js",
+    "marker.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.en.md",
+    "test"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": ">=3.19.0 <4"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "node --check index.js && node --check range.js && node --check truncate.js && node --check recall.js && node --check marker.js && node --check client.js && node test/marker.test.mjs && node test/range.test.mjs && node test/truncate.test.mjs && node test/recall.test.mjs && node test/host.test.mjs && node test/client-static.test.mjs"
+  }
+}

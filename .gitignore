@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Verification output produced by the test suites
+*.result.txt
+
+# Editor state (contains local absolute paths and session ids)
+.markmira/
+
+# Packed artifacts
+*.tgz
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/

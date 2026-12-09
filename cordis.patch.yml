@@ -1,0 +1,7 @@
+# dsh-session-rewind bundle patch.
+#
+# One Host row per profile. "name" resolves from the profile's own node_modules,
+# where the junction created by the profile setup points at this package.
+- insert:
+    - id: session-rewind
+      name: dsh-session-rewind

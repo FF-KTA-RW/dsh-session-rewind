@@ -1,0 +1,39 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      # One step per suite: a red run names the failing file without needing the job log.
+      - name: syntax check
+        run: |
+          node --check index.js
+          node --check range.js
+          node --check truncate.js
+          node --check recall.js
+          node --check marker.js
+          node --check client.js
+      - name: cross-layer prefix consistency
+        run: node test/marker.test.mjs
+      - name: range selection and argument parsing
+        run: node test/range.test.mjs
+      - name: truncation transaction
+        run: node test/truncate.test.mjs
+      - name: recall engine
+        run: node test/recall.test.mjs
+      - name: host integration
+        run: node test/host.test.mjs
+      - name: client static contract
+        run: node test/client-static.test.mjs
